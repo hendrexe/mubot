@@ -6,6 +6,7 @@ A modular, multi-purpose Discord bot built with **discord.js v14** and **TypeScr
   channel and moves you in. The creator controls (only) that channel. It is deleted when empty.
 - **ChallengerMode** – post tournament standings, and automatically announce a team's finished
   matches in a Discord channel.
+- **AI** – allowlisted users can ask Bot-Hosting AI using the configured default or a recommended model.
 - **Config-first** – every base setting lives in one typed file: [`src/config/bot.config.ts`](src/config/bot.config.ts).
 - **Production-minded** – SQLite persistence with migrations, crash-safe startup reconciliation,
   structured logging, validated env, graceful shutdown, tests, CI, Docker.
@@ -90,6 +91,27 @@ Watches are checked immediately at startup and then every `CHALLENGERMODE_POLL_I
 Matches already finished when a watch is created are not announced (use `last-result` for those).
 A watch is removed automatically once its tournament has ended and all match announcements have
 succeeded. The team must already be registered in the tournament.
+
+## Using AI
+
+Enable AI for the deployment in [Bot-Hosting](https://bot-hosting.net/docs/ai/use-ai-in-your-bot)
+and restart it. Set `AI_ALLOWED_USER_IDS` to a comma-separated list of Discord user IDs; an empty
+or missing list denies everyone. Bot-Hosting normally supplies `OPENAI_API_KEY`, `OPENAI_BASE_URL`,
+and `BOTHOSTING_AI_MODEL`. If it supplies `BOTHOSTING_AI_API_KEY` and `BOTHOSTING_AI_BASE_URL`
+instead, those take precedence. For local configuration, use environment variables such as:
+
+```dotenv
+OPENAI_API_KEY=your-bot-hosting-ai-key
+OPENAI_BASE_URL=https://bot-hosting.net/api/ai/v1
+BOTHOSTING_AI_MODEL=gpt-6-luna
+AI_ALLOWED_USER_IDS=123456789012345678,987654321098765432
+```
+
+Use `/ai message:<prompt>` for the default model, or `/ai message:<prompt> model:<model>` to
+select one of Bot-Hosting's recommended models. Replies are private and show the model, token usage
+when available, and timestamp. Long responses include the full text as an attachment. Requests use
+the deployment's paid AI tokens; the provider may restrict keys to their own deployment.
+Run `npm run commands:deploy` after adding the command. Keep API keys out of source control.
 
 > Don't run two bot instances with the same token (e.g. local + cloud): both would answer commands
 > and post matches. Use a separate Discord application for development.

@@ -10,6 +10,12 @@ const schema = z.object({
   DATABASE_PATH: z.string().default('./data/bot.sqlite'),
   CHALLENGERMODE_REFRESH_KEY: z.string().min(1, 'is required'),
   CHALLENGERMODE_POLL_INTERVAL_MINUTES: z.coerce.number().positive().default(360),
+  OPENAI_API_KEY: z.string().optional().transform(emptyToUndefined),
+  OPENAI_BASE_URL: z.string().optional().transform(emptyToUndefined),
+  BOTHOSTING_AI_API_KEY: z.string().optional().transform(emptyToUndefined),
+  BOTHOSTING_AI_BASE_URL: z.string().optional().transform(emptyToUndefined),
+  BOTHOSTING_AI_MODEL: z.string().optional().transform(emptyToUndefined),
+  AI_ALLOWED_USER_IDS: z.string().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });

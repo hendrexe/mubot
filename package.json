@@ -1,6 +1,6 @@
 {
   "name": "Maynooth Marshal",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Modular, multi-purpose Discord bot built with discord.js and TypeScript",
   "main": "dist/index.js",
@@ -26,6 +26,7 @@
     "better-sqlite3": "^13.0.3",
     "discord.js": "^14.27.0",
     "dotenv": "^18.0.7",
+    "openai": "^7.72.0",
     "pino": "^10.4.0",
     "zod": "^4.6.5"
   },
