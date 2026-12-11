@@ -1,10 +1,13 @@
-# MultiBot
+# Maynooth Marshal Bot
 
-A modular, multi-purpose Discord bot built with **discord.js v14** and **TypeScript**.
+A modular, multi-purpose Discord bot built with **discord.js v14** and **TypeScript** built for MU E-Sports Society.
 The first feature is **temporary voice channels**.
 
 - **Temp voice channels** – admins designate a _target_ channel; joining it creates a personal
   channel and moves you in. The creator controls (only) that channel. It is deleted when empty.
+- **ChallengerMode** – post tournament standings, and automatically announce a team's finished
+  matches in a Discord channel.
+- **AI** – allowlisted users can ask Bot-Hosting AI using the configured default or a recommended model.
 - **Config-first** – every base setting lives in one typed file: [`src/config/bot.config.ts`](src/config/bot.config.ts).
 - **Production-minded** – SQLite persistence with migrations, crash-safe startup reconciliation,
   structured logging, validated env, graceful shutdown, tests, CI, Docker.
@@ -53,6 +56,59 @@ Name templates support `{displayName}` and `{username}`, e.g. `🎮 {displayName
 
 When the owner leaves while others stay, ownership **transfers** automatically (or the channel
 becomes **unclaimed** – see `ownerLeaveBehavior`). Anyone inside can then `/voice claim` it.
+
+## Using ChallengerMode
+
+Needs a refresh key from an approved application in the
+[Challengermode developer portal](https://www.challengermode.com/developers/applications), set as
+`CHALLENGERMODE_REFRESH_KEY`. The bot exchanges it for short-lived access tokens automatically.
+Tournament and team options accept a Challengermode link or a plain ID; `team` also accepts a name.
+All commands require _Manage Server_ except where noted.
+
+| Command                                               | What it does                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/challengermode watch-team tournament team channel`  | Automatically post the team's finished matches in `channel`.                         |
+| `/challengermode list-watches`                        | List watched teams in this server (with their IDs).                                  |
+| `/challengermode unwatch-team id`                     | Stop a watch.                                                                        |
+| `/challengermode last-result tournament team [count]` | Post the team's latest finished match(es) (1–5) in the current channel, right now.   |
+| `/challengermode setup-results tournament-id channel` | Choose the channel for a tournament's final standings.                               |
+| `/challengermode post-results tournament-id`          | Post the standings currently available for the tournament to its configured channel. |
+
+Example:
+
+```
+/challengermode watch-team tournament: https://www.challengermode.com/s/IrelandCollegiate/tournaments/70af0d1c-6f7a-423c-35ba-08df10190155 team: https://www.challengermode.com/teams/93770454-0174-4444-5658-08df1e6a7107 channel: #match-results
+```
+
+Watches are checked immediately at startup and then every `CHALLENGERMODE_POLL_INTERVAL_MINUTES`
+(default `360`, i.e. 6 hours). Set that optional variable in `.env` to a positive number of minutes.
+Matches already finished when a watch is created are not announced (use `last-result` for those).
+A watch is removed automatically once its tournament has ended and all match announcements have
+succeeded. The team must already be registered in the tournament.
+
+## Using AI
+
+Enable AI for the deployment in [Bot-Hosting](https://bot-hosting.net/docs/ai/use-ai-in-your-bot)
+and restart it. Set `AI_ALLOWED_USER_IDS` to a comma-separated list of Discord user IDs; an empty
+or missing list denies everyone. Bot-Hosting normally supplies `OPENAI_API_KEY`, `OPENAI_BASE_URL`,
+and `BOTHOSTING_AI_MODEL`. If it supplies `BOTHOSTING_AI_API_KEY` and `BOTHOSTING_AI_BASE_URL`
+instead, those take precedence. For local configuration, use environment variables such as:
+
+```dotenv
+OPENAI_API_KEY=your-bot-hosting-ai-key
+OPENAI_BASE_URL=https://bot-hosting.net/api/ai/v1
+BOTHOSTING_AI_MODEL=gpt-6-luna
+AI_ALLOWED_USER_IDS=123456789012345678,987654321098765432
+```
+
+Use `/ai message:<prompt>` for the default model, or `/ai message:<prompt> model:<model>` to
+select one of Bot-Hosting's recommended models. Replies are private and show the model, token usage
+when available, and timestamp. Long responses include the full text as an attachment. Requests use
+the deployment's paid AI tokens; the provider may restrict keys to their own deployment.
+Run `npm run commands:deploy` after adding the command. Keep API keys out of source control.
+
+> Don't run two bot instances with the same token (e.g. local + cloud): both would answer commands
+> and post matches. Use a separate Discord application for development.
 
 ## Configuration
 
