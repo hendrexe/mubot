@@ -1,7 +1,6 @@
 # Maynooth Marshal Bot
 
 A modular, multi-purpose Discord bot built with **discord.js v14** and **TypeScript** built for MU E-Sports Society.
-The first feature is **temporary voice channels**.
 
 - **Temp voice channels** – admins designate a _target_ channel; joining it creates a personal
   channel and moves you in. The creator controls (only) that channel. It is deleted when empty.
@@ -16,10 +15,17 @@ The first feature is **temporary voice channels**.
 
 ```bash
 npm install
-cp .env.example .env        # fill in DISCORD_TOKEN and DISCORD_CLIENT_ID
 npm run invite              # prints an invite link with exactly the permissions needed
 npm run commands:deploy     # registers slash commands (set DEV_GUILD_ID for instant updates)
 npm run dev                 # start with hot reload
+```
+
+Create a `.env` file in the project root with the required credentials:
+
+```dotenv
+DISCORD_TOKEN=your-discord-bot-token
+DISCORD_CLIENT_ID=your-discord-application-id
+CHALLENGERMODE_REFRESH_KEY=your-approved-refresh-key
 ```
 
 Requires Node.js ≥ 22 (a `better-sqlite3` requirement). No privileged intents are needed (only `Guilds` and `GuildVoiceStates`).
@@ -114,7 +120,9 @@ Run `npm run commands:deploy` after adding the command. Keep API keys out of sou
 
 Three layers, from broad to specific:
 
-1. **`.env`** – secrets and deployment (token, DB path, log level). Validated on startup.
+1. **`.env`** – `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `CHALLENGERMODE_REFRESH_KEY` are required.
+   `DEV_GUILD_ID`, `DATABASE_PATH`, `LOG_LEVEL`, and `CHALLENGERMODE_POLL_INTERVAL_MINUTES` are
+   optional; the poll interval defaults to 360 minutes. Values are validated on startup.
 2. **`src/config/bot.config.ts`** – global defaults and feature flags. Every option is documented
    in [`src/config/types.ts`](src/config/types.ts). Highlights:
 
@@ -145,8 +153,13 @@ src/
 ├── core/                     framework glue: types, logger, errors, event/command registry
 ├── database/                 SQLite connection + versioned migrations
 ├── commands/                 slash commands (thin: parse input → call a service → respond)
+│   └── tourney.ts            ChallengerMode tournament and team-watch commands
 ├── events/                   gateway event handlers
 ├── modules/
+│   ├── challengermode/       tournament results + team match watcher
+│   │   ├── service.ts        API auth (refresh key), queries, watch logic
+│   │   ├── watcher.ts        polling loop + match announcement embeds
+│   │   └── repository.ts     persistence port + SQLite implementation
 │   └── tempVoice/            ← the feature
 │       ├── service.ts        lifecycle: create / delete / ownership hand-off / startup sweep
 │       ├── controls.ts       owner actions + all authorisation checks
